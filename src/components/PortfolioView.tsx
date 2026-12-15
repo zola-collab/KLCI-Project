@@ -16,6 +16,7 @@ import type {
   CounterAnnouncement,
   Holding,
   KlciIndexInfo,
+  ResearchTarget,
   TransactionRecord,
   UserSettings,
 } from '../types';
@@ -35,6 +36,7 @@ interface PortfolioViewProps {
   settings: UserSettings;
   klciIndex?: KlciIndexInfo;
   announcements?: CounterAnnouncement[];
+  researchTargets?: Record<string, ResearchTarget>;
   onOpenTransaction: (preselectCode?: string) => void;
   onOpenWatchlist?: () => void;
   onUpdatePrice: (holdingId: string, newPrice: number) => void;
@@ -58,6 +60,7 @@ export function PortfolioView({
   settings,
   klciIndex,
   announcements = [],
+  researchTargets = {},
   onOpenTransaction,
   onOpenWatchlist,
   onUpdatePrice,
@@ -574,6 +577,51 @@ export function PortfolioView({
                           </div>
                         </div>
                       </div>
+
+                      {(() => {
+                        const rt = researchTargets[h.code];
+                        if (!rt) return null;
+                        const upside =
+                          rt.targetPrice !== null && h.currentPrice > 0
+                            ? ((rt.targetPrice - h.currentPrice) / h.currentPrice) * 100
+                            : null;
+                        return (
+                          <div className="bg-surface-container-low/70 rounded-lg px-2.5 py-1.5 border border-outline-variant/25 flex items-center justify-between gap-2 text-[11px]">
+                            <span className="text-on-surface-variant truncate">
+                              {rt.researchHouse} ·{' '}
+                              <span
+                                className={`font-semibold ${
+                                  rt.call === 'Under Review'
+                                    ? 'text-tertiary'
+                                    : 'text-primary'
+                                }`}
+                              >
+                                {rt.call}
+                              </span>
+                            </span>
+                            {rt.targetPrice !== null ? (
+                              <span className="font-semibold text-on-surface tabular-nums shrink-0">
+                                TP {formatRM(rt.targetPrice)}
+                                {upside !== null && (
+                                  <span
+                                    className={`ml-1 ${
+                                      upside >= 0
+                                        ? 'text-primary'
+                                        : 'text-tertiary-container'
+                                    }`}
+                                  >
+                                    ({formatPctSigned(upside, 1)})
+                                  </span>
+                                )}
+                              </span>
+                            ) : (
+                              <span className="text-on-surface-variant shrink-0">
+                                Unrated
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       <div className="pt-2 border-t border-outline-variant/25 flex items-center justify-between text-xs">
                         <span className="text-on-surface-variant">

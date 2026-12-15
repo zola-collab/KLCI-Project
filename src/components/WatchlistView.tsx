@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   X,
   Newspaper,
+  LineChart,
 } from 'lucide-react';
 import type {
   AssetCategory,
@@ -18,6 +19,8 @@ import type {
   DcaItem,
   Holding,
   KlciIndexInfo,
+  ResearchCall,
+  ResearchTarget,
   WatchlistGroup,
   WatchlistItem,
 } from '../types';
@@ -29,6 +32,7 @@ interface WatchlistViewProps {
   holdings: Holding[];
   dcaItems: DcaItem[];
   announcements: CounterAnnouncement[];
+  researchTargets: Record<string, ResearchTarget>;
   klciIndex: KlciIndexInfo;
   onUpdateKlciIndex: (nextLevel: number) => void;
   onAddWatchlistItem: (item: Omit<WatchlistItem, 'id'>) => void;
@@ -40,6 +44,7 @@ interface WatchlistViewProps {
   onBuyFromWatchlist: (item: WatchlistItem) => void;
   onBuyByCode: (code: string) => void;
   onAddAnnouncement: (item: Omit<CounterAnnouncement, 'id' | 'timestamp'>) => void;
+  onUpdateResearchTarget: (target: ResearchTarget) => void;
 }
 
 type FilterMode = 'all' | 'me' | 'klci' | 'entry';
@@ -49,6 +54,7 @@ export function WatchlistView({
   holdings,
   dcaItems,
   announcements,
+  researchTargets,
   klciIndex,
   onUpdateKlciIndex,
   onAddWatchlistItem,
@@ -57,6 +63,7 @@ export function WatchlistView({
   onBuyFromWatchlist,
   onBuyByCode,
   onAddAnnouncement,
+  onUpdateResearchTarget,
 }: WatchlistViewProps) {
   const [filter, setFilter] = useState<FilterMode>('all');
   const [query, setQuery] = useState('');
@@ -71,6 +78,9 @@ export function WatchlistView({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftPrice, setDraftPrice] = useState('');
   const [draftEntry, setDraftEntry] = useState('');
+  const [draftHouse, setDraftHouse] = useState('');
+  const [draftBrokerTp, setDraftBrokerTp] = useState('');
+  const [draftCall, setDraftCall] = useState<ResearchCall>('Buy');
 
   // Add Counter form state
   const [newCode, setNewCode] = useState('');
@@ -82,6 +92,8 @@ export function WatchlistView({
   const [newPrice, setNewPrice] = useState('');
   const [newTarget, setNewTarget] = useState('');
   const [newCutLoss, setNewCutLoss] = useState('-10');
+  const [newResearchHouse, setNewResearchHouse] = useState('');
+  const [newBrokerTp, setNewBrokerTp] = useState('');
   const [formError, setFormError] = useState('');
 
   const heldCodes = useMemo(
@@ -113,20 +125,37 @@ export function WatchlistView({
   }, [watchlist, filter, query]);
 
   const startEdit = (item: WatchlistItem) => {
+    const rt = researchTargets[item.code];
     setEditingId(item.id);
     setDraftPrice(item.currentPrice.toFixed(2));
     setDraftEntry(item.targetEntryPrice.toFixed(2));
+    setDraftHouse(rt?.researchHouse ?? '');
+    setDraftBrokerTp(rt?.targetPrice !== null && rt?.targetPrice !== undefined ? rt.targetPrice.toFixed(2) : '');
+    setDraftCall(rt?.call ?? 'Buy');
   };
 
-  const commitEdit = (id: string) => {
+  const commitEdit = (item: WatchlistItem) => {
     const price = parseFloat(draftPrice);
     const target = parseFloat(draftEntry);
     const partial: Partial<Pick<WatchlistItem, 'currentPrice' | 'targetEntryPrice'>> = {};
     if (!Number.isNaN(price) && price > 0) partial.currentPrice = price;
     if (!Number.isNaN(target) && target > 0) partial.targetEntryPrice = target;
     if (Object.keys(partial).length > 0) {
-      onUpdateWatchlistItem(id, partial);
+      onUpdateWatchlistItem(item.id, partial);
     }
+
+    const parsedTp = parseFloat(draftBrokerTp);
+    const existingRt = researchTargets[item.code];
+    if (draftHouse.trim() || (!Number.isNaN(parsedTp) && parsedTp > 0)) {
+      onUpdateResearchTarget({
+        code: item.code,
+        researchHouse: draftHouse.trim() || existingRt?.researchHouse || 'Research Consensus',
+        targetPrice: !Number.isNaN(parsedTp) && parsedTp > 0 ? Number(parsedTp.toFixed(2)) : null,
+        call: draftCall,
+        note: existingRt?.note,
+      });
+    }
+
     setEditingId(null);
   };
 
@@ -164,6 +193,16 @@ export function WatchlistView({
       cutLossPct: cutLossPct < 0 ? cutLossPct : -Math.abs(cutLossPct),
     });
 
+    const parsedBrokerTp = parseFloat(newBrokerTp);
+    if (newResearchHouse.trim() || (!Number.isNaN(parsedBrokerTp) && parsedBrokerTp > 0)) {
+      onUpdateResearchTarget({
+        code,
+        researchHouse: newResearchHouse.trim() || 'Research Consensus',
+        targetPrice: !Number.isNaN(parsedBrokerTp) && parsedBrokerTp > 0 ? Number(parsedBrokerTp.toFixed(2)) : null,
+        call: !Number.isNaN(parsedBrokerTp) && parsedBrokerTp > 0 ? 'Buy' : 'Unrated',
+      });
+    }
+
     setNewCode('');
     setNewTicker('');
     setNewName('');
@@ -171,6 +210,8 @@ export function WatchlistView({
     setNewPrice('');
     setNewTarget('');
     setNewCutLoss('-10');
+    setNewResearchHouse('');
+    setNewBrokerTp('');
     setFormError('');
     setShowAddForm(false);
   };
@@ -489,7 +530,7 @@ export function WatchlistView({
               />
             </div>
 
-            <div className="space-y-1 sm:col-span-2 lg:col-span-3">
+            <div className="space-y-1 sm:col-span-2">
               <label className="block text-xs text-on-surface-variant" htmlFor="wl-focus">
                 Engineering Focus
               </label>
@@ -500,6 +541,36 @@ export function WatchlistView({
                 value={newFocus}
                 onChange={(e) => setNewFocus(e.target.value)}
                 className="w-full bg-surface-container-lowest text-on-surface text-sm rounded-xl border border-outline-variant/60 px-3 py-2.5 focus:outline-none focus:border-primary-container"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs text-on-surface-variant" htmlFor="wl-house">
+                Research House (Optional)
+              </label>
+              <input
+                id="wl-house"
+                type="text"
+                placeholder="e.g. RHB Research"
+                value={newResearchHouse}
+                onChange={(e) => setNewResearchHouse(e.target.value)}
+                className="w-full bg-surface-container-lowest text-on-surface text-sm rounded-xl border border-outline-variant/60 px-3 py-2.5 focus:outline-none focus:border-primary-container"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs text-on-surface-variant" htmlFor="wl-tp">
+                Broker TP (RM)
+              </label>
+              <input
+                id="wl-tp"
+                type="number"
+                step="0.01"
+                min="0.01"
+                placeholder="e.g. 0.65"
+                value={newBrokerTp}
+                onChange={(e) => setNewBrokerTp(e.target.value)}
+                className="w-full bg-surface-container-lowest text-on-surface text-sm rounded-xl border border-outline-variant/60 px-3 py-2.5 tabular-nums focus:outline-none focus:border-primary-container"
               />
             </div>
 
@@ -728,6 +799,50 @@ export function WatchlistView({
                                 className="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-2.5 py-1.5 text-xs text-on-surface tabular-nums focus:outline-none focus:border-primary"
                               />
                             </div>
+                            <div>
+                              <label className="block text-[11px] text-on-surface-variant mb-1">
+                                Research House
+                              </label>
+                              <input
+                                type="text"
+                                placeholder="e.g. RHB Research"
+                                value={draftHouse}
+                                onChange={(e) => setDraftHouse(e.target.value)}
+                                className="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-2.5 py-1.5 text-xs text-on-surface focus:outline-none focus:border-primary"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] text-on-surface-variant mb-1">
+                                Broker TP (RM)
+                              </label>
+                              <input
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                placeholder="Unrated"
+                                value={draftBrokerTp}
+                                onChange={(e) => setDraftBrokerTp(e.target.value)}
+                                className="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-2.5 py-1.5 text-xs text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block text-[11px] text-on-surface-variant mb-1">
+                              Analyst Call
+                            </label>
+                            <select
+                              value={draftCall}
+                              onChange={(e) => setDraftCall(e.target.value as ResearchCall)}
+                              className="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-2.5 py-1.5 text-xs text-on-surface focus:outline-none focus:border-primary"
+                            >
+                              <option value="Buy">Buy</option>
+                              <option value="Outperform">Outperform</option>
+                              <option value="Add">Add</option>
+                              <option value="Market Perform">Market Perform</option>
+                              <option value="Hold">Hold</option>
+                              <option value="Under Review">Under Review</option>
+                              <option value="Unrated">Unrated</option>
+                            </select>
                           </div>
                           <div className="flex justify-end gap-2">
                             <button
@@ -739,7 +854,7 @@ export function WatchlistView({
                             </button>
                             <button
                               type="button"
-                              onClick={() => commitEdit(item.id)}
+                              onClick={() => commitEdit(item)}
                               className="px-2.5 py-1 rounded-lg bg-primary-container text-on-primary-container text-xs font-semibold"
                             >
                               Save
@@ -747,66 +862,135 @@ export function WatchlistView({
                           </div>
                         </div>
                       ) : (
-                        <div className="bg-surface-container-low rounded-xl p-3 border border-outline-variant/25 grid grid-cols-3 gap-2">
-                          <div>
-                            <span className="text-[11px] text-on-surface-variant block">
-                              Current
-                            </span>
-                            <div className="flex items-center gap-1 mt-0.5">
-                              <span className="text-sm font-bold text-on-surface tabular-nums">
-                                {formatRM(item.currentPrice)}
+                        <div className="space-y-2">
+                          <div className="bg-surface-container-low rounded-xl p-3 border border-outline-variant/25 grid grid-cols-3 gap-2">
+                            <div>
+                              <span className="text-[11px] text-on-surface-variant block">
+                                Current
                               </span>
-                              <button
-                                type="button"
-                                aria-label={`Edit price for ${item.name}`}
-                                onClick={() => startEdit(item)}
-                                className="text-on-surface-variant hover:text-primary p-0.5 rounded"
+                              <div className="flex items-center gap-1 mt-0.5">
+                                <span className="text-sm font-bold text-on-surface tabular-nums">
+                                  {formatRM(item.currentPrice)}
+                                </span>
+                                <button
+                                  type="button"
+                                  aria-label={`Edit price for ${item.name}`}
+                                  onClick={() => startEdit(item)}
+                                  className="text-on-surface-variant hover:text-primary p-0.5 rounded"
+                                >
+                                  <Pencil className="w-3 h-3" />
+                                </button>
+                              </div>
+                              <span
+                                className={`inline-flex items-center gap-0.5 text-[11px] font-medium tabular-nums mt-0.5 ${
+                                  item.dayChangePct >= 0
+                                    ? 'text-primary'
+                                    : 'text-tertiary-container'
+                                }`}
                               >
-                                <Pencil className="w-3 h-3" />
-                              </button>
+                                {item.dayChangePct >= 0 ? (
+                                  <TrendingUp className="w-3 h-3" />
+                                ) : (
+                                  <TrendingDown className="w-3 h-3" />
+                                )}
+                                {formatPctSigned(item.dayChangePct)}
+                              </span>
                             </div>
-                            <span
-                              className={`inline-flex items-center gap-0.5 text-[11px] font-medium tabular-nums mt-0.5 ${
-                                item.dayChangePct >= 0
-                                  ? 'text-primary'
-                                  : 'text-tertiary-container'
-                              }`}
-                            >
-                              {item.dayChangePct >= 0 ? (
-                                <TrendingUp className="w-3 h-3" />
-                              ) : (
-                                <TrendingDown className="w-3 h-3" />
-                              )}
-                              {formatPctSigned(item.dayChangePct)}
-                            </span>
+
+                            <div>
+                              <span className="text-[11px] text-on-surface-variant flex items-center gap-1">
+                                <Target className="w-3 h-3 text-secondary" />
+                                Entry
+                              </span>
+                              <span className="text-sm font-semibold text-on-surface tabular-nums block mt-0.5">
+                                {formatRM(item.targetEntryPrice)}
+                              </span>
+                              <span className="text-[11px] text-on-surface-variant tabular-nums">
+                                {distFromTargetPct >= 0 ? '+' : ''}
+                                {distFromTargetPct.toFixed(1)}% vs target
+                              </span>
+                            </div>
+
+                            <div className="text-right">
+                              <span className="text-[11px] text-on-surface-variant inline-flex items-center gap-1 justify-end">
+                                <Shield className="w-3 h-3 text-tertiary" />
+                                Cut-Loss
+                              </span>
+                              <span className="text-sm font-semibold text-tertiary tabular-nums block mt-0.5">
+                                {formatRM(cutLossPrice)}
+                              </span>
+                              <span className="text-[11px] text-on-surface-variant tabular-nums">
+                                {item.cutLossPct}% guard
+                              </span>
+                            </div>
                           </div>
 
-                          <div>
-                            <span className="text-[11px] text-on-surface-variant flex items-center gap-1">
-                              <Target className="w-3 h-3 text-secondary" />
-                              Entry
-                            </span>
-                            <span className="text-sm font-semibold text-on-surface tabular-nums block mt-0.5">
-                              {formatRM(item.targetEntryPrice)}
-                            </span>
-                            <span className="text-[11px] text-on-surface-variant tabular-nums">
-                              {distFromTargetPct >= 0 ? '+' : ''}
-                              {distFromTargetPct.toFixed(1)}% vs target
-                            </span>
-                          </div>
-
-                          <div className="text-right">
-                            <span className="text-[11px] text-on-surface-variant inline-flex items-center gap-1 justify-end">
-                              <Shield className="w-3 h-3 text-tertiary" />
-                              Cut-Loss
-                            </span>
-                            <span className="text-sm font-semibold text-tertiary tabular-nums block mt-0.5">
-                              {formatRM(cutLossPrice)}
-                            </span>
-                            <span className="text-[11px] text-on-surface-variant tabular-nums">
-                              {item.cutLossPct}% guard
-                            </span>
-                          </div>
+                          {/* Research House Target Price Strip */}
+                          {(() => {
+                            const rt = researchTargets[item.code];
+                            const upsidePct =
+                              rt?.targetPrice !== null &&
+                              rt?.targetPrice !== undefined &&
+                              item.currentPrice > 0
+                                ? ((rt.targetPrice - item.currentPrice) / item.currentPrice) * 100
+                                : null;
+                            return (
+                              <div className="bg-surface-container-low/75 rounded-lg px-3 py-2 border border-outline-variant/25 space-y-0.5">
+                                <div className="flex items-center justify-between gap-2 text-xs">
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    <LineChart className="w-3.5 h-3.5 text-secondary shrink-0" />
+                                    <span className="text-on-surface-variant truncate">
+                                      {rt ? rt.researchHouse : 'Research TP'}
+                                    </span>
+                                    {rt && (
+                                      <span
+                                        className={`px-1.5 py-0.2 rounded text-[10px] font-semibold shrink-0 ${
+                                          rt.call === 'Under Review'
+                                            ? 'bg-error-container/50 text-tertiary'
+                                            : rt.call === 'Unrated'
+                                              ? 'bg-surface-container-high text-on-surface-variant'
+                                              : 'bg-primary-container/15 text-primary'
+                                        }`}
+                                      >
+                                        {rt.call}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-right shrink-0 tabular-nums">
+                                    {rt && rt.targetPrice !== null ? (
+                                      <span className="font-bold text-on-surface">
+                                        TP {formatRM(rt.targetPrice)}
+                                        {upsidePct !== null && (
+                                          <span
+                                            className={`ml-1 text-[11px] font-semibold ${
+                                              upsidePct >= 0
+                                                ? 'text-primary'
+                                                : 'text-tertiary-container'
+                                            }`}
+                                          >
+                                            ({formatPctSigned(upsidePct, 1)})
+                                          </span>
+                                        )}
+                                      </span>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => startEdit(item)}
+                                        className="text-[11px] text-primary hover:underline font-medium"
+                                      >
+                                        {rt ? 'Unrated · Add TP' : '+ Set Broker TP'}
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                                {rt?.note && (
+                                  <p className="text-[10px] text-on-surface-variant/80 truncate">
+                                    {rt.note}
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       )}
                     </div>
@@ -869,6 +1053,7 @@ export function WatchlistView({
             watchlist={watchlist}
             holdings={holdings}
             dcaItems={dcaItems}
+            researchTargets={researchTargets}
             selectedCode={selectedNewsCode}
             onSelectCode={setSelectedNewsCode}
             onAddAnnouncement={onAddAnnouncement}

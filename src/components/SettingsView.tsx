@@ -153,7 +153,8 @@ export function SettingsView({
             <div className="space-y-3 pt-2 border-t border-outline-variant/30">
               <p className="text-xs text-on-surface-variant leading-relaxed">
                 Sign in with your Google account to permanently store and sync
-                your stock holdings, buy/sell records, and Q1 2027 DCA schedule
+                your stock holdings, transactions, M&amp;E/KLCI watchlist,
+                research target prices, Q1 2027 DCA schedule, and custom notes
                 across devices.
               </p>
               <button

@@ -249,6 +249,303 @@
         "order",
         "updatedAt"
       ]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "M&E or KLCI counter tracked on the user watchlist.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "description": "Bursa stock code",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[a-zA-Z0-9._\\-]+$"
+        },
+        "ticker": {
+          "type": "string",
+          "description": "Short stock ticker",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "name": {
+          "type": "string",
+          "description": "Company display name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "board": {
+          "type": "string",
+          "description": "Listing market board",
+          "enum": ["Main Market", "ACE Market"]
+        },
+        "group": {
+          "type": "string",
+          "description": "Watchlist segment",
+          "enum": ["me", "klci"]
+        },
+        "focus": {
+          "type": "string",
+          "description": "Engineering or sector focus",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "description": "Asset allocation category",
+          "enum": [
+            "Teras DC & Utiliti",
+            "Semikonduktor",
+            "Penampan Dividen & Tunai",
+            "Satelit Digital"
+          ]
+        },
+        "currentPrice": {
+          "type": "number",
+          "description": "Reference or intraday share price in RM"
+        },
+        "dayChangePct": {
+          "type": "number",
+          "description": "Daily percentage change"
+        },
+        "targetEntryPrice": {
+          "type": "number",
+          "description": "Target entry price in RM"
+        },
+        "cutLossPct": {
+          "type": "number",
+          "description": "Cut-loss guard percentage"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "ownerId",
+        "code",
+        "ticker",
+        "name",
+        "board",
+        "group",
+        "focus",
+        "category",
+        "currentPrice",
+        "dayChangePct",
+        "targetEntryPrice",
+        "cutLossPct",
+        "updatedAt"
+      ]
+    },
+    "ResearchTarget": {
+      "title": "ResearchTarget",
+      "description": "Analyst research house target price and call override for a counter.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "description": "Bursa stock code",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[a-zA-Z0-9._\\-]+$"
+        },
+        "researchHouse": {
+          "type": "string",
+          "description": "Investment research house name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "targetPrice": {
+          "type": "number",
+          "description": "Target price in RM (or null when unrated)"
+        },
+        "call": {
+          "type": "string",
+          "description": "Analyst recommendation call",
+          "enum": [
+            "Buy",
+            "Outperform",
+            "Add",
+            "Market Perform",
+            "Hold",
+            "Under Review",
+            "Unrated"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional consensus note",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "ownerId",
+        "code",
+        "researchHouse",
+        "targetPrice",
+        "call",
+        "updatedAt"
+      ]
+    },
+    "CounterAnnouncement": {
+      "title": "CounterAnnouncement",
+      "description": "User-logged Bursa filing or corporate news note for a counter.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "description": "Bursa stock code",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[a-zA-Z0-9._\\-]+$"
+        },
+        "ticker": {
+          "type": "string",
+          "description": "Short stock ticker",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "name": {
+          "type": "string",
+          "description": "Company display name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "description": "Announcement category",
+          "enum": ["Contract Win", "Earnings", "Dividend", "Corporate", "Regulatory"]
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Human-readable announcement date",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "headline": {
+          "type": "string",
+          "description": "Announcement headline",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "description": "Summary details",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "source": {
+          "type": "string",
+          "description": "Source attribution",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "impact": {
+          "type": "string",
+          "description": "Signal impact tag",
+          "enum": ["positive", "neutral", "alert"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        }
+      },
+      "required": [
+        "ownerId",
+        "code",
+        "ticker",
+        "name",
+        "category",
+        "dateLabel",
+        "headline",
+        "summary",
+        "source",
+        "impact",
+        "createdAt"
+      ]
+    },
+    "KlciIndex": {
+      "title": "KlciIndex",
+      "description": "User-updated FBM KLCI benchmark index reference level.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Index symbol",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "name": {
+          "type": "string",
+          "description": "Index name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "level": {
+          "type": "number",
+          "description": "Current index points"
+        },
+        "prevClose": {
+          "type": "number",
+          "description": "Previous closing index points"
+        },
+        "asOfLabel": {
+          "type": "string",
+          "description": "Reference date or intraday label",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "ownerId",
+        "symbol",
+        "name",
+        "level",
+        "prevClose",
+        "asOfLabel",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -267,6 +564,22 @@
     "/users/{userId}/dcaItems/{dcaItemId}": {
       "schema": { "$ref": "#/entities/DcaItem" },
       "description": "User Q1 2027 DCA monthly checklist items"
+    },
+    "/users/{userId}/watchlist/{watchlistId}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "User M&E and KLCI watchlist counters"
+    },
+    "/users/{userId}/researchTargets/{targetId}": {
+      "schema": { "$ref": "#/entities/ResearchTarget" },
+      "description": "User research house target price overrides per stock code"
+    },
+    "/users/{userId}/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/CounterAnnouncement" },
+      "description": "User-logged counter news and Bursa announcements"
+    },
+    "/users/{userId}/market/{marketId}": {
+      "schema": { "$ref": "#/entities/KlciIndex" },
+      "description": "User intraday FBM KLCI benchmark index state"
     }
   }
 }

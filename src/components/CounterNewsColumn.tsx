@@ -15,15 +15,18 @@ import type {
   CounterAnnouncement,
   DcaItem,
   Holding,
+  ResearchTarget,
   WatchlistItem,
 } from '../types';
 import { STOCK_CATALOG } from '../data/seedData';
+import { formatRM, formatPctSigned } from '../utils/format';
 
 interface CounterNewsColumnProps {
   announcements: CounterAnnouncement[];
   watchlist: WatchlistItem[];
   holdings: Holding[];
   dcaItems: DcaItem[];
+  researchTargets: Record<string, ResearchTarget>;
   selectedCode: string | null;
   onSelectCode: (code: string | null) => void;
   onAddAnnouncement: (item: Omit<CounterAnnouncement, 'id' | 'timestamp'>) => void;
@@ -34,6 +37,7 @@ interface ListedCounterEntry {
   code: string;
   ticker: string;
   name: string;
+  referencePrice?: number;
   inPortfolio: boolean;
   inWatchlist: boolean;
   inDca: boolean;
@@ -76,6 +80,7 @@ export function CounterNewsColumn({
   watchlist,
   holdings,
   dcaItems,
+  researchTargets,
   selectedCode,
   onSelectCode,
   onAddAnnouncement,
@@ -104,7 +109,7 @@ export function CounterNewsColumn({
 
     const map = new Map<
       string,
-      { code: string; ticker: string; name: string }
+      { code: string; ticker: string; name: string; referencePrice?: number }
     >();
 
     // Seed from catalog first
@@ -113,27 +118,29 @@ export function CounterNewsColumn({
         code: c.code,
         ticker: c.name.split(' ')[0].toUpperCase(),
         name: c.name,
+        referencePrice: c.defaultPrice,
       });
     });
 
-    // Enrich / add from watchlist (has accurate Bursa short tickers)
+    // Enrich / add from watchlist (has accurate Bursa short tickers & latest watchlist price)
     watchlist.forEach((w) => {
       map.set(w.code, {
         code: w.code,
         ticker: w.ticker,
         name: w.name,
+        referencePrice: w.currentPrice,
       });
     });
 
     // Ensure holdings & DCA codes are present
     holdings.forEach((h) => {
-      if (!map.has(h.code)) {
-        map.set(h.code, {
-          code: h.code,
-          ticker: h.name.split(' ')[0].toUpperCase(),
-          name: h.name,
-        });
-      }
+      const prev = map.get(h.code);
+      map.set(h.code, {
+        code: h.code,
+        ticker: prev?.ticker ?? h.name.split(' ')[0].toUpperCase(),
+        name: prev?.name ?? h.name,
+        referencePrice: prev?.referencePrice ?? h.currentPrice,
+      });
     });
 
     dcaItems.forEach((d) => {
@@ -166,6 +173,7 @@ export function CounterNewsColumn({
         code: base.code,
         ticker: preferredTicker,
         name: base.name,
+        referencePrice: base.referencePrice,
         inPortfolio: heldSet.has(base.code),
         inWatchlist: watchSet.has(base.code),
         inDca: dcaSet.has(base.code),
@@ -580,6 +588,61 @@ export function CounterNewsColumn({
                       </span>
                     )}
                   </div>
+
+                  {/* Research Target Price Strip */}
+                  {(() => {
+                    const rt = researchTargets[entry.code];
+                    if (!rt) return null;
+                    const upsidePct =
+                      rt.targetPrice !== null &&
+                      entry.referencePrice &&
+                      entry.referencePrice > 0
+                        ? ((rt.targetPrice - entry.referencePrice) /
+                            entry.referencePrice) *
+                          100
+                        : null;
+                    return (
+                      <div className="flex items-center justify-between gap-2 bg-surface-container-low/80 rounded-lg px-2.5 py-1.5 border border-outline-variant/25 text-[11px]">
+                        <div className="min-w-0 truncate">
+                          <span className="text-on-surface-variant">
+                            {rt.researchHouse}
+                          </span>
+                          <span className="text-on-surface-variant/60 mx-1">·</span>
+                          <span
+                            className={`font-semibold ${
+                              rt.call === 'Under Review'
+                                ? 'text-tertiary'
+                                : rt.call === 'Unrated' || rt.call === 'Market Perform'
+                                  ? 'text-secondary'
+                                  : 'text-primary'
+                            }`}
+                          >
+                            {rt.call}
+                          </span>
+                        </div>
+                        <div className="shrink-0 tabular-nums text-right">
+                          {rt.targetPrice !== null ? (
+                            <span className="font-semibold text-on-surface">
+                              TP {formatRM(rt.targetPrice)}
+                              {upsidePct !== null && (
+                                <span
+                                  className={`ml-1 ${
+                                    upsidePct >= 0
+                                      ? 'text-primary'
+                                      : 'text-tertiary-container'
+                                  }`}
+                                >
+                                  ({formatPctSigned(upsidePct, 1)})
+                                </span>
+                              )}
+                            </span>
+                          ) : (
+                            <span className="text-on-surface-variant">No TP</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Latest Announcement */}
                   {latest ? (

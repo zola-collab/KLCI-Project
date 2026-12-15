@@ -105,3 +105,20 @@ export interface CounterAnnouncement {
   source: string;
   impact: 'positive' | 'neutral' | 'alert';
 }
+
+export type ResearchCall =
+  | 'Buy'
+  | 'Outperform'
+  | 'Add'
+  | 'Market Perform'
+  | 'Hold'
+  | 'Under Review'
+  | 'Unrated';
+
+export interface ResearchTarget {
+  code: string;
+  researchHouse: string;
+  targetPrice: number | null;
+  call: ResearchCall;
+  note?: string;
+}

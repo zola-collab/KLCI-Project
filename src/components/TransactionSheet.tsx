@@ -11,18 +11,20 @@ import {
 import type {
   AssetCategory,
   Holding,
+  ResearchTarget,
   StockCatalogItem,
   TransactionType,
   WatchlistItem,
 } from '../types';
 import { STOCK_CATALOG } from '../data/seedData';
-import { formatRM } from '../utils/format';
+import { formatRM, formatPctSigned } from '../utils/format';
 
 interface TransactionSheetProps {
   open: boolean;
   onClose: () => void;
   holdings: Holding[];
   watchlist?: WatchlistItem[];
+  researchTargets?: Record<string, ResearchTarget>;
   defaultCutLossPct: number;
   preselectCode?: string;
   onSubmitTransaction: (payload: {
@@ -41,6 +43,7 @@ export function TransactionSheet({
   onClose,
   holdings,
   watchlist = [],
+  researchTargets = {},
   defaultCutLossPct,
   preselectCode,
   onSubmitTransaction,
@@ -249,6 +252,36 @@ export function TransactionSheet({
               </select>
               <ChevronDown className="w-5 h-5 absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" />
             </div>
+            {researchTargets[selectedCode] && (() => {
+              const rt = researchTargets[selectedCode];
+              const upside =
+                rt.targetPrice !== null && price > 0
+                  ? ((rt.targetPrice - price) / price) * 100
+                  : null;
+              return (
+                <p className="text-[11px] text-on-surface-variant flex items-center justify-between gap-2 px-1 tabular-nums">
+                  <span>
+                    {rt.researchHouse} ({rt.call})
+                  </span>
+                  {rt.targetPrice !== null ? (
+                    <span className="font-semibold text-on-surface">
+                      Broker TP {formatRM(rt.targetPrice)}
+                      {upside !== null && (
+                        <span
+                          className={`ml-1 ${
+                            upside >= 0 ? 'text-primary' : 'text-tertiary-container'
+                          }`}
+                        >
+                          ({formatPctSigned(upside, 1)})
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    <span>Unrated</span>
+                  )}
+                </p>
+              );
+            })()}
           </div>
 
           {/* Two-Column Numeric Inputs */}

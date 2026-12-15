@@ -3,8 +3,8 @@
 ## 1. Data Invariants
 - Every document under `/users/{userId}/...` belongs strictly to `userId` and must satisfy `request.auth.uid == userId` and `request.auth.token.email_verified == true`.
 - `ownerId` inside every document must equal `request.auth.uid` on create and remain immutable on update.
-- All document IDs (`settingId`, `holdingId`, `transactionId`, `dcaItemId`) must match `^[a-zA-Z0-9_\-]+$` and stay within 1–128 characters.
-- `transactions` are append-only audit records (`update` is strictly forbidden).
+- All document IDs (`settingId`, `holdingId`, `transactionId`, `dcaItemId`, `watchlistId`, `targetId`, `announcementId`, `marketId`) must match `^[a-zA-Z0-9_\-]+$` and stay within 1–128 characters.
+- `transactions` and `announcements` are append-only audit records (`update` is strictly forbidden).
 - All `createdAt` / `updatedAt` timestamps must equal `request.time`.
 - All strings have explicit `.size()` bounds and numeric fields have realistic range bounds.
 

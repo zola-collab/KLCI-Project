@@ -28,6 +28,7 @@ export default function App() {
     watchlist,
     klciIndex,
     announcements,
+    researchTargets,
     signIn,
     signOut,
     submitTransaction,
@@ -40,6 +41,7 @@ export default function App() {
     removeWatchlistItem,
     updateKlciIndex,
     addAnnouncement,
+    updateResearchTarget,
     resetDemoData,
   } = useBursaStore();
 
@@ -157,6 +159,7 @@ export default function App() {
             settings={settings}
             klciIndex={klciIndex}
             announcements={announcements}
+            researchTargets={researchTargets}
             onOpenTransaction={openTransaction}
             onOpenWatchlist={() => setActiveTab('watchlist')}
             onUpdatePrice={handleUpdatePrice}
@@ -170,6 +173,7 @@ export default function App() {
             holdings={holdings}
             dcaItems={dcaItems}
             announcements={announcements}
+            researchTargets={researchTargets}
             klciIndex={klciIndex}
             onUpdateKlciIndex={(nextLevel) => {
               updateKlciIndex(nextLevel);
@@ -193,12 +197,17 @@ export default function App() {
               addAnnouncement(item);
               setToastMsg(`Announcement logged for ${item.name}`);
             }}
+            onUpdateResearchTarget={(target) => {
+              updateResearchTarget(target);
+              setToastMsg(`Research target updated for ${target.code}`);
+            }}
           />
         )}
 
         {activeTab === 'dca' && (
           <DcaScheduleView
             dcaItems={dcaItems}
+            researchTargets={researchTargets}
             onToggleDcaItem={toggleDcaItem}
             onRecordBuyFromDca={(code) => openTransaction(code)}
           />
@@ -236,6 +245,7 @@ export default function App() {
         onClose={() => setTxSheetOpen(false)}
         holdings={holdings}
         watchlist={watchlist}
+        researchTargets={researchTargets}
         defaultCutLossPct={settings.defaultCutLossPct}
         preselectCode={preselectCode}
         onSubmitTransaction={handleSubmitTransaction}

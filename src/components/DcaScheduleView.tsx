@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Check, Shield } from 'lucide-react';
-import type { DcaItem, DcaMonth } from '../types';
+import type { DcaItem, DcaMonth, ResearchTarget } from '../types';
 import { EMERGENCY_CASH_RESERVE } from '../data/seedData';
-import { formatRMInteger } from '../utils/format';
+import { formatRM, formatRMInteger } from '../utils/format';
 
 interface DcaScheduleViewProps {
   dcaItems: DcaItem[];
+  researchTargets?: Record<string, ResearchTarget>;
   onToggleDcaItem: (id: string) => void;
   onRecordBuyFromDca?: (code: string) => void;
 }
@@ -28,6 +29,7 @@ function getDcaDisplayName(name: string): string {
 
 export function DcaScheduleView({
   dcaItems,
+  researchTargets = {},
   onToggleDcaItem,
   onRecordBuyFromDca,
 }: DcaScheduleViewProps) {
@@ -201,6 +203,18 @@ export function DcaScheduleView({
                             {formatRMInteger(item.targetAmount)}
                           </span>
                         </p>
+                        {item.code && researchTargets[item.code] && (
+                          <p className="text-[11px] text-on-surface-variant/85 mt-0.5 tabular-nums truncate">
+                            {researchTargets[item.code].researchHouse} ·{' '}
+                            {researchTargets[item.code].targetPrice !== null ? (
+                              <span className="text-primary font-medium">
+                                TP {formatRM(researchTargets[item.code].targetPrice!)}
+                              </span>
+                            ) : (
+                              <span>Unrated</span>
+                            )}
+                          </p>
+                        )}
                       </div>
                     </div>
 
