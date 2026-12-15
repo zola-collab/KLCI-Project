@@ -22,7 +22,6 @@ interface TopBarProps {
   onSelectTab: (tab: NavTab) => void;
   onOpenTransaction: () => void;
   alerts: PortfolioAlert[];
-  userEmail?: string | null;
 }
 
 const NAV_ITEMS: { id: NavTab; label: string }[] = [
@@ -38,7 +37,6 @@ export function TopBar({
   onSelectTab,
   onOpenTransaction,
   alerts,
-  userEmail,
 }: TopBarProps) {
   const [notifOpen, setNotifOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -130,7 +128,7 @@ export function TopBar({
                     Portfolio &amp; Risk Alerts
                   </h2>
                   <p className="text-xs text-on-surface-variant mt-0.5">
-                    {userEmail ? `Synced: ${userEmail}` : 'Automated real-time monitoring'}
+                    Automated real-time monitoring
                   </p>
                 </div>
                 <span className="text-xs font-medium text-primary tabular-nums">

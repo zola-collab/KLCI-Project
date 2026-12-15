@@ -1,11 +1,7 @@
 import { useState } from 'react';
-import type { User } from 'firebase/auth';
 import {
-  Cloud,
-  CloudOff,
   Download,
-  LogIn,
-  LogOut,
+  HardDrive,
   RotateCcw,
   ShieldAlert,
   SlidersHorizontal,
@@ -14,43 +10,19 @@ import type { TransactionRecord, UserSettings } from '../types';
 import { formatRM, getCategoryLabel } from '../utils/format';
 
 interface SettingsViewProps {
-  user: User | null;
-  authLoading: boolean;
-  syncing: boolean;
   settings: UserSettings;
   transactions: TransactionRecord[];
-  onSignIn: () => Promise<void>;
-  onSignOut: () => Promise<void>;
   onUpdateSettings: (partial: Partial<UserSettings>) => void;
   onResetDemoData: () => void;
 }
 
 export function SettingsView({
-  user,
-  authLoading,
-  syncing,
   settings,
   transactions,
-  onSignIn,
-  onSignOut,
   onUpdateSettings,
   onResetDemoData,
 }: SettingsViewProps) {
   const [confirmReset, setConfirmReset] = useState(false);
-  const [authError, setAuthError] = useState<string>('');
-
-  const handleLogin = async () => {
-    setAuthError('');
-    try {
-      await onSignIn();
-    } catch (err) {
-      setAuthError(
-        err instanceof Error
-          ? err.message
-          : 'Google sign-in failed. Please try again.',
-      );
-    }
-  };
 
   const handleExportCsv = () => {
     const headers = [
@@ -94,82 +66,39 @@ export function SettingsView({
           Settings &amp; Risk Controls
         </h1>
         <p className="text-xs text-on-surface-variant mt-0.5">
-          Manage cloud sync, cut-loss thresholds, and portfolio data exports
+          Manage local storage, cut-loss thresholds, and portfolio data exports
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        {/* Account & Cloud Sync */}
+        {/* Local Persistence */}
         <section className="lg:col-span-5 bg-surface-container rounded-xl p-5 border border-outline-variant/40 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-primary-container/15 text-primary flex items-center justify-center">
-                {user ? <Cloud className="w-5 h-5" /> : <CloudOff className="w-5 h-5" />}
-              </div>
-              <div>
-                <h2 className="font-display text-[17px] font-semibold text-on-surface">
-                  Cloud Sync (Firestore)
-                </h2>
-                <p className="text-xs text-on-surface-variant">
-                  {user
-                    ? syncing
-                      ? 'Saving changes...'
-                      : 'Active & synced across devices'
-                    : 'Local mode (browser storage)'}
-                </p>
-              </div>
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-primary-container/15 text-primary flex items-center justify-center">
+              <HardDrive className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="font-display text-[17px] font-semibold text-on-surface">
+                Local Browser Storage
+              </h2>
+              <p className="text-xs text-on-surface-variant">
+                Saved automatically on this device
+              </p>
             </div>
           </div>
 
-          {authLoading ? (
-            <div className="h-12 rounded-xl bg-surface-container-high animate-pulse" />
-          ) : user ? (
-            <div className="space-y-3 pt-2 border-t border-outline-variant/30">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-primary-container text-on-primary-container font-display font-bold flex items-center justify-center shrink-0">
-                    {(user.displayName || user.email || 'U')[0].toUpperCase()}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-on-surface truncate">
-                      {user.displayName || 'BursaTrack Investor'}
-                    </p>
-                    <p className="text-xs text-on-surface-variant truncate">
-                      {user.email}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void onSignOut()}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-high text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors shrink-0"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Sign Out</span>
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-3 pt-2 border-t border-outline-variant/30">
-              <p className="text-xs text-on-surface-variant leading-relaxed">
-                Sign in with your Google account to permanently store and sync
-                your stock holdings, transactions, M&amp;E/KLCI watchlist,
-                research target prices, Q1 2027 DCA schedule, and custom notes
-                across devices.
-              </p>
-              <button
-                type="button"
-                onClick={() => void handleLogin()}
-                className="w-full py-2.5 px-4 rounded-xl bg-primary-container text-on-primary-container text-sm font-semibold hover:bg-primary transition-colors flex items-center justify-center gap-2"
-              >
-                <LogIn className="w-4 h-4" />
-                <span>Sign in with Google</span>
-              </button>
-              {authError && (
-                <p className="text-xs text-tertiary">{authError}</p>
-              )}
-            </div>
-          )}
+          <div className="space-y-2.5 pt-2 border-t border-outline-variant/30">
+            <p className="text-xs text-on-surface-variant leading-relaxed">
+              Your stock holdings, buy/sell records, M&amp;E/KLCI watchlist,
+              research target prices, Q1 2027 DCA schedule, and custom
+              announcements are stored directly in your browser&apos;s local
+              storage.
+            </p>
+            <p className="text-[11px] text-on-surface-variant">
+              Use <strong className="text-on-surface">Download CSV</strong> below
+              anytime to save a spreadsheet backup of your trade log.
+            </p>
+          </div>
         </section>
 
         {/* Risk & Cut-Loss Thresholds */}

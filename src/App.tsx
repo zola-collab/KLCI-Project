@@ -17,10 +17,6 @@ import type { NavTab, TransactionType, AssetCategory } from './types';
 
 export default function App() {
   const {
-    user,
-    authReady,
-    syncing,
-    fatalError,
     holdings,
     transactions,
     dcaItems,
@@ -29,8 +25,6 @@ export default function App() {
     klciIndex,
     announcements,
     researchTargets,
-    signIn,
-    signOut,
     submitTransaction,
     updatePrice,
     deleteTransaction,
@@ -44,10 +38,6 @@ export default function App() {
     updateResearchTarget,
     resetDemoData,
   } = useBursaStore();
-
-  if (fatalError) {
-    throw fatalError;
-  }
 
   const [activeTab, setActiveTab] = useState<NavTab>('portfolio');
   const [txSheetOpen, setTxSheetOpen] = useState(false);
@@ -148,7 +138,6 @@ export default function App() {
         onSelectTab={setActiveTab}
         onOpenTransaction={() => openTransaction()}
         alerts={alerts}
-        userEmail={user?.email}
       />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-6 pt-4 md:pt-6 pb-28 md:pb-12">
@@ -219,19 +208,8 @@ export default function App() {
 
         {activeTab === 'tetapan' && (
           <SettingsView
-            user={user}
-            authLoading={!authReady}
-            syncing={syncing}
             settings={settings}
             transactions={transactions}
-            onSignIn={async () => {
-              await signIn();
-              setToastMsg('Google account synced successfully');
-            }}
-            onSignOut={async () => {
-              await signOut();
-              setToastMsg('Signed out successfully');
-            }}
             onUpdateSettings={updateSettings}
             onResetDemoData={handleResetDemoData}
           />

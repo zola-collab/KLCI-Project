@@ -34,8 +34,8 @@ Klik pautan di bawah untuk terus membuka dan menggunakan aplikasi tanpa perlu pa
 5. **Simulasi Unjuran 2027 – 2029**
    - Kira anggaran pertumbuhan portfolio bagi tempoh 3 tahun berdasarkan modal bulanan dan jangkaan pulangan tahunan (*CAGR*), lengkap dengan perbandingan senario konservatif, asas, dan agresif.
 
-6. **Simpanan Data Automatik & Google Sign-In**
-   - Data anda disimpan secara automatik pada pelayar (`localStorage`) dan boleh diselaraskan ke awan (*Firebase*) melalui **Settings → Sign in with Google** supaya rekod boleh diakses merentas peranti.
+6. **Simpanan Data Automatik & Eksport CSV**
+   - Semua pegangan saham, rekod transaksi, *watchlist*, jadual DCA, *target price* penyelidikan, dan nota pengumuman disimpan secara automatik pada pelayar (`localStorage`) dan boleh dieksport ke fail **CSV** bila-bila masa.
 
 ---
 
@@ -46,7 +46,7 @@ Klik pautan di bawah untuk terus membuka dan menggunakan aplikasi tanpa perlu pa
 3. Tekan **Record Trade** untuk menambah rekod belian atau jualan baharu.
 4. Buka tab **Watchlist** untuk memantau indeks FBM KLCI, menyemak harga sasaran kaunter M&E/KLCI, dan membaca senarai **News & Announcements** bagi setiap kaunter.
 5. Gunakan tab **DCA Plan** dan **Simulate** untuk merancang bajet belian bulanan serta menganggar pulangan jangka sederhana.
-6. Pergi ke **Settings** jika mahu log masuk akaun Google untuk sandaran awan (*cloud sync*), melaraskan tetapan risiko, atau memuat turun rekod CSV.
+6. Pergi ke **Settings** untuk melaraskan tetapan risiko, memuat turun rekod CSV, atau mengembalikan data asal.
 
 ---
 
