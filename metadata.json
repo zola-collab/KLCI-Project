@@ -1,0 +1,6 @@
+{
+  "name": "BursaTrack",
+  "description": "Bursa Malaysia portfolio tracker, cut-loss monitor, Q1 2027 DCA execution schedule, and 2027–2029 growth simulator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

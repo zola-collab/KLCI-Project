@@ -1,0 +1,353 @@
+<!DOCTYPE html><html class="dark" lang="ms"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BursaTrack — Portfolio &amp; Cut-Loss</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-container": "#93000a",
+            "inverse-primary": "#006c49",
+            "surface-tint": "#4edea3",
+            "on-tertiary-container": "#79000e",
+            "on-tertiary-fixed-variant": "#930013",
+            "surface-dim": "#0b1326",
+            "surface-container-high": "#222a3d",
+            "on-secondary": "#472a00",
+            "on-surface": "#dae2fd",
+            "tertiary-fixed-dim": "#ffb3ad",
+            "surface-bright": "#31394d",
+            "primary-container": "#10b981",
+            "inverse-surface": "#dae2fd",
+            "background": "#0b1326",
+            "on-background": "#dae2fd",
+            "secondary": "#ffb95f",
+            "on-primary-container": "#00422b",
+            "on-secondary-fixed-variant": "#653e00",
+            "surface-container-lowest": "#060e20",
+            "error": "#ffb4ab",
+            "tertiary": "#ffb3ad",
+            "on-tertiary": "#68000a",
+            "on-primary-fixed": "#002113",
+            "outline": "#86948a",
+            "surface-container-low": "#131b2e",
+            "inverse-on-surface": "#283044",
+            "tertiary-container": "#ff7a73",
+            "secondary-fixed-dim": "#ffb95f",
+            "primary-fixed-dim": "#4edea3",
+            "on-tertiary-fixed": "#410004",
+            "on-surface-variant": "#bbcabf",
+            "primary-fixed": "#6ffbbe",
+            "on-error": "#690005",
+            "secondary-fixed": "#ffddb8",
+            "tertiary-fixed": "#ffdad7",
+            "on-primary": "#003824",
+            "primary": "#4edea3",
+            "outline-variant": "#3c4a42",
+            "on-primary-fixed-variant": "#005236",
+            "surface-container": "#171f33",
+            "on-secondary-container": "#5b3800",
+            "secondary-container": "#ee9800",
+            "on-secondary-fixed": "#2a1700",
+            "surface": "#0b1326",
+            "on-error-container": "#ffdad6",
+            "surface-variant": "#2d3449",
+            "surface-container-highest": "#2d3449"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "0.75rem",
+            "space-lg": "1.25rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "1.5rem",
+            "margin": "1rem"
+          },
+          "fontFamily": {
+            "label-md": ["Inter"],
+            "headline-md": ["Manrope"],
+            "headline-lg": ["Manrope"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-sm": ["Manrope"],
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Manrope"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container dark:bg-surface-container flex justify-between items-center w-full px-4 h-16">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-xl bg-primary-container/15 flex items-center justify-center text-primary dark:text-primary">
+<span class="material-symbols-outlined" data-icon="candlestick_chart">candlestick_chart</span>
+</div>
+<span class="text-headline-md font-headline-md text-on-surface dark:text-on-surface font-extrabold tracking-tight">BursaTrack</span>
+</div>
+<button aria-label="Notifikasi" class="relative w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-secondary"></span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-4 pb-28 space-y-5">
+<!-- Top Summary Card -->
+<section class="bg-surface-container rounded-xl p-4 border border-outline-variant/40 space-y-4">
+<div class="flex items-start justify-between gap-2">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Nilai Semasa Portfolio</p>
+<h1 class="font-display-lg text-display-lg text-on-surface tabular-nums mt-0.5">RM 52,450.00</h1>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/15 text-primary font-label-md text-label-md tabular-nums">
+<span class="material-symbols-outlined text-[16px]" data-icon="trending_up">trending_up</span>
+          +4.9% (+RM 2,450)
+        </span>
+</div>
+<div class="grid grid-cols-2 gap-3 pt-2 border-t border-outline-variant/30">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Modal Keseluruhan</p>
+<p class="font-headline-sm text-headline-sm text-on-surface tabular-nums mt-0.5">RM 50,000.00</p>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Status Pasaran</p>
+<p class="font-label-lg text-label-lg text-primary mt-0.5">Bursa Malaysia • Dibuka</p>
+</div>
+</div>
+<!-- Risk Status Badge -->
+<div class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-primary-container/10 border border-primary/25">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0" data-icon="verified_user">verified_user</span>
+<p class="font-label-md text-label-md text-primary tabular-nums">
+          Circuit Breaker: Selamat (Had Susut -15% / RM 42,500)
+        </p>
+</div>
+</section>
+<!-- Allocation Donut Chart -->
+<section class="bg-surface-container rounded-xl p-4 border border-outline-variant/40 space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Peruntukan Aset</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">4 Kategori</span>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-5">
+<!-- Donut Chart -->
+<div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+<div class="w-full h-full rounded-full" style="background: conic-gradient(#10b981 0% 40%, #ffb95f 40% 65%, #4edea3 65% 90%, #ff7a73 90% 100%);"></div>
+<div class="absolute w-24 h-24 rounded-full bg-surface-container flex flex-col items-center justify-center text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Modal</span>
+<span class="font-label-lg text-label-lg text-on-surface tabular-nums">RM 50k</span>
+</div>
+</div>
+<!-- Legend -->
+<div class="w-full space-y-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container shrink-0"></span>
+<span class="font-body-md text-body-md text-on-surface">Teras DC &amp; Utiliti</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums">40% (RM20k)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary shrink-0"></span>
+<span class="font-body-md text-body-md text-on-surface">Semikonduktor</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums">25% (RM12.5k)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0"></span>
+<span class="font-body-md text-body-md text-on-surface">Penampan Dividen &amp; Tunai</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums">25% (RM12.5k)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-container shrink-0"></span>
+<span class="font-body-md text-body-md text-on-surface">Satelit Digital</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums">10% (RM5k)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Stock Watchlist & Holdings Cards -->
+<section class="space-y-3">
+<div class="flex items-center justify-between px-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Pegangan &amp; Pantauan Cut-Loss</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4 Kaunter</span>
+</div>
+<!-- Card 1: Gamuda -->
+<article class="bg-surface-container rounded-xl p-4 border border-outline-variant/40 space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Gamuda</h3>
+<span class="px-2 py-0.5 rounded bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant tabular-nums">5398</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mt-0.5">Beli: RM 4.80 • Semasa: <span class="text-on-surface font-medium">RM 5.15</span></p>
+</div>
+<div class="text-right">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">PEGANG</span>
+<p class="font-label-lg text-label-lg text-primary tabular-nums mt-1">+7.3%</p>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Had Cut-Loss: <span class="text-on-surface tabular-nums">-12%</span></span>
+<span class="text-primary tabular-nums">Jarak Selamat (+19.3%)</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 82%;"></div>
+</div>
+</div>
+</article>
+<!-- Card 2: Tenaga Nasional -->
+<article class="bg-surface-container rounded-xl p-4 border border-outline-variant/40 space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Tenaga Nasional</h3>
+<span class="px-2 py-0.5 rounded bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant tabular-nums">5347</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mt-0.5">Beli: RM 13.80 • Semasa: <span class="text-on-surface font-medium">RM 14.10</span></p>
+</div>
+<div class="text-right">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">PEGANG</span>
+<p class="font-label-lg text-label-lg text-primary tabular-nums mt-1">+2.2%</p>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Had Cut-Loss: <span class="text-on-surface tabular-nums">-12%</span></span>
+<span class="text-primary tabular-nums">Jarak Selamat (+14.2%)</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 68%;"></div>
+</div>
+</div>
+</article>
+<!-- Card 3: MPI -->
+<article class="bg-surface-container rounded-xl p-4 border border-tertiary-container/50 space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">MPI</h3>
+<span class="px-2 py-0.5 rounded bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant tabular-nums">3867</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mt-0.5">Beli: RM 34.50 • Semasa: <span class="text-on-surface font-medium">RM 31.20</span></p>
+</div>
+<div class="text-right">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container/60 text-error font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]" data-icon="warning">warning</span>
+              AMARAN CUT-LOSS
+            </span>
+<p class="font-label-lg text-label-lg text-tertiary-container tabular-nums mt-1">-9.6%</p>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Had Cut-Loss: <span class="text-tertiary-container tabular-nums">-10%</span></span>
+<span class="text-secondary tabular-nums">Hampir Had (-0.4% lagi)</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-tertiary-container rounded-full" style="width: 96%;"></div>
+</div>
+</div>
+</article>
+<!-- Card 4: Zetrix AI -->
+<article class="bg-surface-container rounded-xl p-4 border border-primary/40 space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Zetrix AI</h3>
+<span class="px-2 py-0.5 rounded bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant tabular-nums">0138</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mt-0.5">Beli: RM 0.95 • Semasa: <span class="text-on-surface font-medium">RM 1.22</span></p>
+</div>
+<div class="text-right">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-semibold">
+              KUNCI UNTUNG 50%
+            </span>
+<p class="font-label-lg text-label-lg text-primary tabular-nums mt-1">+28.4%</p>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Had Cut-Loss: <span class="text-on-surface tabular-nums">-8%</span></span>
+<span class="text-primary tabular-nums">Untung Terkunci (+36.4% penampan)</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+</article>
+</section>
+</main>
+<!-- Floating Primary CTA Button -->
+<button class="fixed bottom-20 right-4 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg shadow-lg active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="add">add</span>
+<span>Rekod Transaksi</span>
+</button>
+<!-- BottomNavBar -->
+<nav class="bg-surface-container dark:bg-surface-container fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 h-16 pb-safe">
+<a class="flex flex-col items-center justify-center bg-primary-container/15 dark:bg-primary-container/15 text-primary dark:text-primary rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="pie_chart" data-weight="fill" style="font-variation-settings: &#39;FILL&#39; 1;">pie_chart</span>
+<span class="text-label-sm font-label-sm mt-0.5">Portfolio</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="calendar_month">calendar_month</span>
+<span class="text-label-sm font-label-sm mt-0.5">Jadual DCA</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="show_chart">show_chart</span>
+<span class="text-label-sm font-label-sm mt-0.5">Simulasi</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="settings">settings</span>
+<span class="text-label-sm font-label-sm mt-0.5">Tetapan</span>
+</a>
+</nav>
+</body></html>
